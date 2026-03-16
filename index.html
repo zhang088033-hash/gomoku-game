@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="五子棋小游戏，双人本地对战">
+  <title>五子棋 - Gomoku Game</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="main-content">
+
+    <!-- 页面头部标题 -->
+    <header class="game-header">
+      <h1 class="game-header__title">五子棋</h1>
+      <p class="game-header__subtitle">双人对战 · 先连五子者胜</p>
+    </header>
+
+    <section class="game-container">
+
+      <!-- 当前状态栏：显示轮到哪方落子 -->
+      <div class="game-status">
+        <div class="game-status__indicators">
+          <span class="player-indicator player-indicator--black" id="black-indicator">
+            <span class="player-indicator__piece"></span>黑棋
+          </span>
+          <span class="game-status__turn" id="status-text">黑棋先行</span>
+          <span class="player-indicator player-indicator--white" id="white-indicator">
+            <span class="player-indicator__piece"></span>白棋
+          </span>
+        </div>
+      </div>
+
+      <!-- 棋盘画布区域 -->
+      <div class="board-wrapper">
+        <canvas id="game-board" class="game-board" aria-label="五子棋棋盘"></canvas>
+      </div>
+
+      <!-- 操作按钮区 -->
+      <div class="game-actions">
+        <button type="button" class="btn btn--primary" id="btn-restart">重新开始</button>
+        <button type="button" class="btn btn--outline" id="btn-undo">悔棋</button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 胜利/平局弹窗 -->
+  <div class="modal" id="win-modal" aria-hidden="true">
+    <div class="modal__backdrop" id="modal-backdrop"></div>
+    <div class="modal__box" role="dialog" aria-labelledby="modal-title">
+      <div class="modal__icon" id="modal-icon"></div>
+      <h2 class="modal__title" id="modal-title">游戏结束</h2>
+      <p class="modal__message" id="modal-message"></p>
+      <button type="button" class="btn btn--primary" id="btn-modal-restart">再来一局</button>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
