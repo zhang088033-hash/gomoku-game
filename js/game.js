@@ -42,9 +42,13 @@ const modalBackdrop   = document.getElementById('modal-backdrop');
 
 // ── 初始化游戏 ────────────────────────────────────────
 const initGame = () => {
-  // 设置画布尺寸
-  canvas.width  = CANVAS_SIZE;
-  canvas.height = CANVAS_SIZE;
+  // 设置画布尺寸（支持高 DPI 屏幕）
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width  = CANVAS_SIZE * dpr;
+  canvas.height = CANVAS_SIZE * dpr;
+  canvas.style.width = CANVAS_SIZE + 'px';
+  canvas.style.height = CANVAS_SIZE + 'px';
+  ctx.scale(dpr, dpr);
 
   // 重置棋盘为全空
   board = Array.from({ length: BOARD_SIZE }, () => new Array(BOARD_SIZE).fill(0));
@@ -180,10 +184,15 @@ const handleClick = (e) => {
 
   const rect   = canvas.getBoundingClientRect();
   // 适配画布 CSS 缩放，将点击坐标映射回画布逻辑坐标
-  const scaleX = canvas.width  / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const pixelX = (e.clientX - rect.left) * scaleX;
-  const pixelY = (e.clientY - rect.top)  * scaleY;
+  const scaleX = canvas.width  / rect.width / (window.devicePixelRatio || 1);
+  const scaleY = canvas.height / rect.height / (window.devicePixelRatio || 1);
+
+  // 支持触摸事件
+  const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+  const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+
+  const pixelX = (clientX - rect.left) * scaleX;
+  const pixelY = (clientY - rect.top)  * scaleY;
 
   // 将像素坐标换算为棋盘行列（四舍五入到最近交叉点）
   const col = Math.round((pixelX - PADDING) / CELL_SIZE);
@@ -273,8 +282,8 @@ const countInDirection = (row, col, dr, dc, player) => {
 
 // ── 悔棋 ─────────────────────────────────────────────
 const undoMove = () => {
-  // 无历史记录或游戏已结束，不可悔棋
-  if (history.length === 0 || gameOver) return;
+  // 无历史记录，不可悔棋
+  if (history.length === 0) return;
 
   // 取出最后一步，清除棋盘对应位置
   const { row, col, player } = history.pop();
@@ -282,6 +291,12 @@ const undoMove = () => {
 
   // 恢复到上一个落子方
   currentPlayer = player;
+
+  // 如果游戏已结束，悔棋后重新开始游戏
+  if (gameOver) {
+    gameOver = false;
+    hideModal();
+  }
 
   drawBoard();
   updateStatus();
@@ -327,8 +342,12 @@ const hideModal = () => {
 
 // ── 事件绑定 ──────────────────────────────────────────
 
-// 棋盘点击落子
+// 棋盘点击落子（支持触摸）
 canvas.addEventListener('click', handleClick);
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault(); // 防止触摸时的默认行为
+  handleClick(e);
+});
 
 // 页面内"重新开始"按钮
 btnRestart.addEventListener('click', () => {

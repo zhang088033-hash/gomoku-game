@@ -215,6 +215,11 @@ body {
   transform: translateY(0);
 }
 
+.btn--primary:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .btn--outline {
   background-color: transparent;
   color: var(--color-primary);
@@ -228,6 +233,11 @@ body {
 
 .btn--outline:active {
   transform: translateY(0);
+}
+
+.btn--outline:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* ── Modal 弹窗 ───────────────────────────────────── */
